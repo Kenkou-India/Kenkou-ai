@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenkou — Know Your Fit · AI Nutrition Assessment</title>
+<meta name="description" content="India's first AI-driven precision nutrition assessment. Answer a few questions and get matched to the Kenkou products your body actually needs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --midnight:    #0F0F0A;
+  --ink-soft:    #141410;
+  --ink-card:    #1a1a14;
+  --gold:        #B08D4A;
+  --gold-light:  #C9A86A;
+  --gold-pale:   rgba(176,141,74,0.10);
+  --gold-glow:   rgba(176,141,74,0.06);
+  --ivory:       #F2EDE3;
+  --ivory-dim:   rgba(242,237,227,0.65);
+  --ivory-faint: rgba(242,237,227,0.28);
+  --border:      rgba(176,141,74,0.18);
+  --border-soft: rgba(176,141,74,0.10);
+  --border-dim:  rgba(242,237,227,0.07);
+  --green:       #6abf7b;
+  --red:         rgba(220,80,80,0.6);
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--midnight);
+  color:var(--ivory);
+  font-family:'DM Sans','Helvetica Neue',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── LAYOUT ── */
+.app {
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:400px 1fr;
+  max-width:1280px;
+  margin:0 auto;
+}
+
+/* ── LEFT PANEL ── */
+.left {
+  padding:44px 48px 44px 44px;
+  display:flex;
+  flex-direction:column;
+  border-right:1px solid var(--border);
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+}
+.left::-webkit-scrollbar { width:0; }
+
+.logo {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:40px; text-decoration:none;
+}
+.logo-name {
+  font-family:'DM Sans',sans-serif;
+  font-size:16px; font-weight:500;
+  letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--ivory);
+}
+
+.l-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  border:1px solid var(--border);
+  padding:6px 14px;
+  font-size:10px; letter-spacing:0.22em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:22px;
+  font-family:'DM Sans',sans-serif; width:fit-content;
+}
+.bdot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--gold);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:.5; transform:scale(.8); }
+}
+
+.l-headline {
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(32px,3vw,50px);
+  font-weight:300; line-height:1.06;
+  letter-spacing:-0.01em; margin-bottom:16px;
+}
+.l-headline em { font-style:italic; color:var(--gold); display:block; }
+.l-desc {
+  font-size:14px; line-height:1.85;
+  color:var(--ivory-dim); margin-bottom:32px;
+}
+
+/* progress */
+.prog-wrap { margin-bottom:28px; }
+.prog-lbl {
+  font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--ivory-faint); margin-bottom:7px;
+  display:flex; justify-content:space-between;
+  font-family:'DM Sans',sans-serif;
+}
+.prog-bar { height:2px; background:var(--border-soft); border-radius:1px; overflow:hidden; }
+.prog-fill {
+  height:100%;
+  background:linear-gradient(to right,var(--gold),var(--gold-light));
+  border-radius:1px; transition:width .5s ease; width:0%;
+}
+
+/* proof list */
+.proof-list { display:flex; flex-direction:column; }
+.pi {
+  display:flex; align-items:flex-start; gap:13px;
+  padding:13px 0; border-bottom:1px solid var(--border-soft);
+}
+.pi:last-child { border-bottom:none; }
+.pi-ico { font-size:16px; flex-shrink:0; margin-top:2px; opacity:.75; }
+.pi-txt { font-size:13px; line-height:1.6; color:var(--ivory-dim); }
+.pi-txt strong { display:block; font-weight:500; color:var(--ivory); font-size:13px; margin-bottom:1px; }
+
+.l-footer {
+  margin-top:auto; padding-top:18px;
+  border-top:1px solid var(--border-soft);
+  font-size:11px; color:var(--ivory-faint);
+  letter-spacing:.04em; line-height:1.8;
+}
+
+/* ── RIGHT PANEL ── */
+.right {
+  display:flex; flex-direction:column;
+  height:100vh; overflow:hidden;
+  background:var(--ink-soft);
+}
+
+.c-header {
+  padding:20px 32px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0; background:var(--ink-card);
+}
+.c-label {
+  font-size:10px; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--gold); opacity:.8; font-family:'DM Sans',sans-serif;
+}
+.h-right { display:flex; align-items:center; gap:8px; }
+.chip-btn {
+  background:none; border:1px solid var(--border-dim);
+  color:var(--ivory-faint); padding:5px 11px;
+  font-family:'DM Sans',sans-serif; font-size:10px;
+  letter-spacing:.12em; text-transform:uppercase;
+  cursor:pointer; transition:all .2s;
+}
+.chip-btn:hover { border-color:var(--border); color:var(--ivory-dim); }
+.status { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ivory-faint); }
+.sdot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--green); animation:pulse 2s ease-in-out infinite;
+}
+.sdot.busy { background:var(--gold); }
+
+/* ── WELCOME SCREEN (replaces API key setup) ── */
+.welcome {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:48px 40px; gap:16px; text-align:center;
+}
+.welcome-ico { opacity:.22; margin-bottom:4px; }
+.welcome-title {
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:30px; font-weight:300; line-height:1.2;
+}
+.welcome-desc {
+  font-size:13px; color:var(--ivory-dim);
+  line-height:1.75; max-width:380px;
+}
+.welcome-steps {
+  display:flex; flex-direction:column; gap:0;
+  width:100%; max-width:380px;
+  margin:4px 0;
+}
+.w-step {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:12px 0; border-bottom:1px solid var(--border-soft);
+  text-align:left;
+}
+.w-step:last-child { border-bottom:none; }
+.w-step-num {
+  width:22px; height:22px; border-radius:50%;
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; color:var(--gold); flex-shrink:0;
+  font-family:'DM Sans',sans-serif; margin-top:1px;
+}
+.w-step-txt { font-size:13px; color:var(--ivory-dim); line-height:1.5; }
+.w-step-txt strong { font-weight:500; color:var(--ivory); display:block; margin-bottom:1px; }
+
+.start-btn {
+  width:100%; max-width:380px;
+  background:var(--gold); color:var(--midnight);
+  border:none; padding:15px;
+  font-family:'DM Sans',sans-serif;
+  font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+  font-weight:500; cursor:pointer; transition:background .2s;
+}
+.start-btn:hover { background:var(--gold-light); }
+.welcome-note {
+  font-size:11px; color:var(--ivory-faint);
+  line-height:1.7; max-width:360px;
+}
+
+/* ── CONSENT BANNER ── */
+.consent {
+  background:rgba(176,141,74,.06);
+  border-bottom:1px solid var(--border);
+  padding:11px 32px;
+  font-size:12px; color:var(--ivory-faint);
+  line-height:1.6; display:flex;
+  align-items:flex-start; gap:11px;
+  flex-shrink:0; transition:opacity .5s;
+}
+.consent-check {
+  width:14px; height:14px; flex-shrink:0;
+  margin-top:2px; accent-color:var(--gold); cursor:pointer;
+}
+.c-link { color:var(--gold); cursor:pointer; text-decoration:underline; }
+
+/* ── MESSAGES ── */
+.msgs {
+  flex:1; overflow-y:auto;
+  padding:26px 32px;
+  display:flex; flex-direction:column; gap:16px;
+  scroll-behavior:smooth;
+}
+.msgs::-webkit-scrollbar { width:3px; }
+.msgs::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+.msg {
+  display:flex; gap:11px; align-items:flex-start;
+  animation:fu .35s ease both;
+}
+@keyframes fu {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:none; }
+}
+
+.av {
+  width:29px; height:29px; border-radius:50%;
+  flex-shrink:0; display:flex; align-items:center;
+  justify-content:center; margin-top:2px;
+}
+.av.ai {
+  background:var(--gold-pale); border:1px solid var(--border);
+  color:var(--gold); font-family:'Cormorant Garamond',serif;
+  font-size:12px; font-weight:600;
+}
+.av.user {
+  background:rgba(242,237,227,.05);
+  border:1px solid rgba(242,237,227,.1);
+  color:var(--ivory-faint); font-size:12px;
+}
+
+.bbl {
+  max-width:82%; padding:12px 16px;
+  font-size:14px; line-height:1.78;
+}
+.bbl.ai  { background:var(--gold-glow); border:1px solid var(--border); color:var(--ivory); }
+.bbl.user {
+  background:rgba(242,237,227,.05);
+  border:1px solid rgba(242,237,227,.09);
+  color:var(--ivory-dim); margin-left:auto;
+}
+.msg.user { flex-direction:row-reverse; }
+.bbl p { margin-bottom:9px; }
+.bbl p:last-child { margin-bottom:0; }
+.bbl strong { font-weight:500; color:var(--ivory); }
+.bbl em { font-style:italic; color:var(--gold); }
+.bbl ul { padding-left:16px; margin:7px 0; }
+.bbl li { margin-bottom:4px; color:var(--ivory-dim); }
+
+/* ── RECOMMENDATION CARDS ── */
+.rec-wrap { margin-top:10px; display:flex; flex-direction:column; gap:7px; }
+
+.rec-card {
+  border:1px solid rgba(176,141,74,.32);
+  background:linear-gradient(140deg,rgba(176,141,74,.09),rgba(15,15,10,.5));
+  padding:20px 22px; animation:fu .4s ease both;
+}
+.rec-eye {
+  font-size:9px; letter-spacing:.26em; text-transform:uppercase;
+  color:var(--gold); opacity:.75; margin-bottom:5px;
+  font-family:'DM Sans',sans-serif;
+}
+.rec-name {
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:22px; font-weight:400;
+  margin-bottom:2px; line-height:1.15;
+}
+.rec-cat {
+  font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--gold); opacity:.5; margin-bottom:9px;
+  font-family:'DM Sans',sans-serif;
+}
+.rec-rat { font-size:13px; line-height:1.72; color:var(--ivory-dim); margin-bottom:11px; }
+.rec-tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:11px; }
+.rec-tag {
+  font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+  border:1px solid var(--border); padding:3px 9px;
+  color:var(--ivory-faint); font-family:'DM Sans',sans-serif;
+}
+.rec-foot { display:flex; align-items:center; gap:12px; }
+.rec-match {
+  display:flex; align-items:center; gap:7px;
+  font-size:11px; color:var(--gold); opacity:.8;
+  font-family:'DM Sans',sans-serif;
+}
+.conf-bar { height:2px; width:54px; background:var(--border); border-radius:1px; overflow:hidden; }
+.conf-fill { height:100%; background:var(--gold); border-radius:1px; }
+.rec-id {
+  font-size:9px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ivory-faint); padding:3px 8px;
+  border:1px solid var(--border-soft);
+}
+
+/* secondary */
+.sec-card {
+  border:1px solid var(--border-soft);
+  background:rgba(176,141,74,.04);
+  padding:13px 17px;
+}
+.sec-lbl {
+  font-size:9px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ivory-faint); margin-bottom:4px;
+  font-family:'DM Sans',sans-serif;
+}
+.sec-name {
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:17px; font-weight:400; margin-bottom:4px;
+}
+.sec-why { font-size:12px; color:var(--ivory-faint); line-height:1.6; }
+
+/* profile summary */
+.sum-card {
+  border:1px solid var(--border);
+  background:var(--ink-card);
+  padding:18px 20px; margin-top:2px;
+}
+.sum-title {
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:17px; font-weight:400; margin-bottom:10px;
+}
+.sum-row {
+  display:flex; gap:10px; padding:7px 0;
+  border-bottom:1px solid var(--border-soft); font-size:12px;
+}
+.sum-row:last-of-type { border-bottom:none; }
+.sum-k {
+  color:var(--gold); opacity:.7; font-size:10px;
+  letter-spacing:.14em; text-transform:uppercase;
+  min-width:90px; flex-shrink:0;
+  font-family:'DM Sans',sans-serif;
+}
+.sum-v { color:var(--ivory-dim); line-height:1.5; }
+.sum-actions { display:flex; gap:7px; margin-top:12px; flex-wrap:wrap; }
+.sa {
+  font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+  padding:9px 16px; cursor:pointer;
+  font-family:'DM Sans',sans-serif; font-weight:500;
+  transition:all .2s; border:none;
+}
+.sa-primary { background:var(--gold); color:var(--midnight); }
+.sa-primary:hover { background:var(--gold-light); }
+.sa-ghost { background:none; border:1px solid var(--border); color:var(--ivory-dim); }
+.sa-ghost:hover { border-color:var(--gold); color:var(--gold); }
+
+/* ── QUICK REPLIES ── */
+.qr-row {
+  display:flex; flex-wrap:wrap; gap:6px;
+  padding:0 32px 10px; flex-shrink:0;
+}
+.qr-chip {
+  background:none; border:1px solid var(--border-soft);
+  color:var(--ivory-faint); padding:7px 13px;
+  font-family:'DM Sans',sans-serif; font-size:12px;
+  cursor:pointer; transition:all .2s;
+}
+.qr-chip:hover { border-color:var(--gold); color:var(--gold); background:var(--gold-pale); }
+
+/* ── TYPING ── */
+.typing {
+  display:flex; gap:4px; align-items:center;
+  padding:12px 16px; background:var(--gold-glow);
+  border:1px solid var(--border); width:fit-content;
+}
+.tdot {
+  width:5px; height:5px; border-radius:50%;
+  background:var(--gold); opacity:.35;
+  animation:tb 1.2s ease-in-out infinite;
+}
+.tdot:nth-child(2) { animation-delay:.2s; }
+.tdot:nth-child(3) { animation-delay:.4s; }
+@keyframes tb {
+  0%,60%,100% { transform:translateY(0); opacity:.25; }
+  30%          { transform:translateY(-5px); opacity:.9; }
+}
+
+/* ── INPUT ── */
+.inp-area {
+  padding:16px 32px 24px;
+  border-top:1px solid var(--border);
+  flex-shrink:0; background:var(--ink-card);
+}
+.inp-row { display:flex; gap:9px; align-items:flex-end; }
+.c-inp {
+  flex:1; background:rgba(255,255,255,.03);
+  border:1px solid var(--border); color:var(--ivory);
+  padding:12px 15px;
+  font-family:'DM Sans',sans-serif; font-size:14px; font-weight:300;
+  outline:none; resize:none;
+  min-height:46px; max-height:120px;
+  transition:border-color .2s; line-height:1.55;
+  -webkit-appearance:none;
+}
+.c-inp:focus { border-color:rgba(176,141,74,.48); }
+.c-inp::placeholder { color:rgba(242,237,227,.18); }
+.c-inp:disabled { opacity:.45; cursor:not-allowed; }
+.send-btn {
+  width:46px; height:46px; background:var(--gold);
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:background .2s, transform .15s;
+}
+.send-btn:hover { background:var(--gold-light); transform:translateY(-1px); }
+.send-btn:disabled { background:rgba(176,141,74,.28); cursor:not-allowed; transform:none; }
+.inp-hint { font-size:10px; color:var(--ivory-faint); margin-top:8px; letter-spacing:.04em; }
+
+/* ── ERROR BANNER ── */
+.err-banner {
+  background:rgba(220,80,80,.08);
+  border:1px solid rgba(220,80,80,.2);
+  padding:10px 32px;
+  font-size:12px; color:rgba(242,100,100,.85);
+  line-height:1.5; flex-shrink:0;
+  display:flex; align-items:center; gap:10px;
+}
+.err-banner button {
+  background:none; border:none; color:inherit;
+  cursor:pointer; font-size:14px; line-height:1;
+  margin-left:auto; opacity:.6;
+}
+.err-banner button:hover { opacity:1; }
+
+/* ── TOAST ── */
+.toast {
+  position:fixed; bottom:22px; right:22px;
+  background:var(--ink-card); border:1px solid var(--border);
+  padding:11px 18px; font-size:13px; color:var(--ivory-dim);
+  animation:fu .3s ease; z-index:100;
+  max-width:280px; line-height:1.5;
+}
+.toast.gone { display:none; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:900px) {
+  .app { grid-template-columns:1fr; }
+  .left {
+    position:static; height:auto;
+    padding:26px 18px 18px;
+    border-right:none; border-bottom:1px solid var(--border);
+  }
+  .l-headline { font-size:32px; }
+  .l-footer, .proof-list { display:none; }
+  .prog-wrap { display:none !important; }
+  .right { height:calc(100vh - 200px); min-height:480px; }
+  .msgs, .inp-area, .c-header, .qr-row, .consent, .err-banner { padding-left:14px; padding-right:14px; }
+  .welcome { padding:30px 18px; }
+}
+@media (max-width:480px) {
+  .l-headline { font-size:27px; }
+  .bbl { max-width:92%; font-size:13px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══ LEFT PANEL ═══ -->
+  <aside class="left">
+    <a class="logo" href="https://kenkou.in" aria-label="Kenkou home">
+      <svg width="22" height="29" viewBox="0 0 28 36" fill="none">
+        <path d="M14 2C14 2 4 10 4 20C4 27.732 8.477 33 14 33C19.523 33 24 27.732 24 20C24 10 14 2 14 2Z" stroke="#B08D4A" stroke-width="1.3" fill="none"/>
+        <line x1="6"  y1="20" x2="22" y2="20" stroke="#B08D4A" stroke-width=".9" stroke-dasharray="2 1.5"/>
+        <line x1="9"  y1="16.5" x2="9"  y2="18.5" stroke="#B08D4A" stroke-width=".9"/>
+        <line x1="13" y1="14.5" x2="13" y2="17"   stroke="#B08D4A" stroke-width=".9"/>
+        <line x1="17" y1="15"   x2="17" y2="17.5"  stroke="#B08D4A" stroke-width=".9"/>
+        <line x1="21" y1="16.5" x2="21" y2="18.5"  stroke="#B08D4A" stroke-width=".9"/>
+        <circle cx="14" cy="20" r="2.2" fill="#B08D4A" opacity=".9"/>
+      </svg>
+      <span class="logo-name">Kenkou</span>
+    </a>
+
+    <div class="l-badge"><span class="bdot"></span>Know Your Fit · AI Assessment</div>
+
+    <h1 class="l-headline">Food that<br><em>knows you.</em></h1>
+    <p class="l-desc">Answer a few questions. Our AI matches you to the Kenkou products your body actually needs — based on your goals, your lifestyle, your biology. Not someone else's.</p>
+
+    <div class="prog-wrap" id="prog-wrap" style="display:none">
+      <div class="prog-lbl">
+        <span>Assessment progress</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+
+    <div class="proof-list">
+      <div class="pi">
+        <span class="pi-ico">🧬</span>
+        <div class="pi-txt"><strong>Personalised to your biology</strong>AI-matched protocols based on your body type, health goals, and lifestyle — not population averages.</div>
+      </div>
+      <div class="pi">
+        <span class="pi-ico">🌿</span>
+        <div class="pi-txt"><strong>21 live SKUs, FSSAI-certified</strong>Zero refined sugar, whole-food, independently lab-tested every batch.</div>
+      </div>
+      <div class="pi">
+        <span class="pi-ico">🔬</span>
+        <div class="pi-txt"><strong>Clinical nutrition oversight</strong>Dr. Shivani Gadhikar reviews every formulation and recommendation framework.</div>
+      </div>
+      <div class="pi">
+        <span class="pi-ico">⚡</span>
+        <div class="pi-txt"><strong>3 minutes. No blood tests.</strong>A short conversation. Your personalised product protocol, instantly.</div>
+      </div>
+    </div>
+
+    <div class="l-footer">
+      India's first AI-driven precision nutrition platform.<br>
+      Know your body. Feed it right. · kenkou.in
+    </div>
+  </aside>
+
+  <!-- ═══ RIGHT PANEL ═══ -->
+  <main class="right" id="right">
+
+    <div class="c-header">
+      <span class="c-label" id="c-label">AI Nutrition Assessment</span>
+      <div class="h-right">
+        <button class="chip-btn" id="export-btn" onclick="exportSummary()" style="display:none">Export Summary</button>
+        <button class="chip-btn" onclick="resetSession()">New Session</button>
+        <div class="status">
+          <span class="sdot" id="sdot"></span>
+          <span id="stext">Ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- WELCOME SCREEN — shown first, no API key needed -->
+    <div class="welcome" id="welcome">
+      <svg class="welcome-ico" width="38" height="49" viewBox="0 0 28 36" fill="none">
+        <path d="M14 2C14 2 4 10 4 20C4 27.732 8.477 33 14 33C19.523 33 24 27.732 24 20C24 10 14 2 14 2Z" stroke="#B08D4A" stroke-width="1.3"/>
+        <line x1="6" y1="20" x2="22" y2="20" stroke="#B08D4A" stroke-width=".9" stroke-dasharray="2 1.5"/>
+        <circle cx="14" cy="20" r="2.5" fill="#B08D4A"/>
+      </svg>
+      <h2 class="welcome-title">Find your perfect match</h2>
+      <p class="welcome-desc">A 3-minute AI-powered conversation that maps your body, goals, and lifestyle to the Kenkou products built for you.</p>
+      <div class="welcome-steps">
+        <div class="w-step">
+          <div class="w-step-num">1</div>
+          <div class="w-step-txt"><strong>Tell us about yourself</strong>A few conversational questions — no forms, no blood tests.</div>
+        </div>
+        <div class="w-step">
+          <div class="w-step-num">2</div>
+          <div class="w-step-txt"><strong>AI builds your profile</strong>Our engine maps your answers to Kenkou's formulations in real time.</div>
+        </div>
+        <div class="w-step">
+          <div class="w-step-num">3</div>
+          <div class="w-step-txt"><strong>Get your personalised stack</strong>A matched product recommendation with the science behind it.</div>
+        </div>
+      </div>
+      <button class="start-btn" onclick="startSession()">Start My Assessment →</button>
+      <p class="welcome-note">Free · Takes 3 minutes · No account required<br>Guided by Dr. Shivani Gadhikar, Clinical Nutritionist</p>
+    </div>
+
+    <!-- CHAT UI — shown after Start is clicked -->
+    <div id="chat-ui" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+
+      <!-- Consent banner -->
+      <div class="consent" id="consent">
+        <input type="checkbox" class="consent-check" id="cbox" onchange="doConsent(this)">
+        <div>
+          I consent to Kenkou using my health preferences to personalise product recommendations.
+          This is not medical advice. &nbsp;<span class="c-link" onclick="showConsentInfo()">Learn more</span>
+        </div>
+      </div>
+
+      <!-- Error banner (hidden by default) -->
+      <div class="err-banner" id="err-banner" style="display:none">
+        <span id="err-text"></span>
+        <button onclick="dismissError()">✕</button>
+      </div>
+
+      <div class="msgs" id="msgs"></div>
+      <div class="qr-row" id="qr-row" style="display:none"></div>
+
+      <div class="inp-area">
+        <div class="inp-row">
+          <textarea
+            class="c-inp" id="cinp"
+            placeholder="Type your answer here…"
+            rows="1"
+            onkeydown="handleKey(event)"
+            oninput="grow(this)"
+            disabled
+          ></textarea>
+          <button class="send-btn" id="sbtn" onclick="send()" disabled title="Send">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+              <path d="M8 13V3M3 8l5-5 5 5" stroke="#0F0F0A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="inp-hint">Enter to send · Shift+Enter for new line</div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast gone" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let HIST    = [];
+let busy    = false;
+let agreed  = false;
+let qcount  = 0;
+let profile = null;
+let done    = false;
+
+// Quick reply sets
+const QRS = {
+  goals:  ['Better Sleep','More Energy','Gut & Digestion','Boost Immunity','Workout Recovery','Women\'s Wellness','Weight Management'],
+  life:   ['Mostly desk work','Moderately active','Gym 3x+ per week','Very physically active'],
+  age:    ['In my 20s','In my 30s','In my 40s','50 and above'],
+  diet:   ['Vegetarian','Vegan','No restrictions','Nut allergy','Gluten-free'],
+  follow: ['How do I use this?','Best time to take it?','What to pair with it?','Tell me about the ingredients','Start a new assessment'],
+};
+
+// ══════════════════════════════════════════
+// SESSION LIFECYCLE
+// ══════════════════════════════════════════
+function startSession() {
+  document.getElementById('welcome').style.display = 'none';
+  const ui = document.getElementById('chat-ui');
+  ui.style.cssText = 'display:flex;flex-direction:column;flex:1;overflow:hidden;';
+  resetState();
+  // Kick off first AI message
+  callAI('Hi! I just arrived and want to find the right Kenkou products for me.');
+}
+
+function resetSession() {
+  document.getElementById('welcome').style.display = 'flex';
+  document.getElementById('chat-ui').style.display = 'none';
+}
+
+function resetState() {
+  HIST = []; qcount = 0; profile = null; done = false;
+  document.getElementById('msgs').innerHTML = '';
+  document.getElementById('qr-row').style.display = 'none';
+  document.getElementById('export-btn').style.display = 'none';
+  document.getElementById('err-banner').style.display = 'none';
+  document.getElementById('c-label').textContent = 'AI Nutrition Assessment';
+  document.getElementById('consent').style.cssText = 'display:flex;opacity:1;';
+  document.getElementById('cbox').checked = false;
+  agreed = false;
+  setEnabled(false);
+  setProgress(0);
+  document.getElementById('prog-wrap').style.display = 'block';
+}
+
+// ══════════════════════════════════════════
+// CONSENT
+// ══════════════════════════════════════════
+function doConsent(cb) {
+  agreed = cb.checked;
+  setEnabled(agreed);
+  if (agreed) {
+    const c = document.getElementById('consent');
+    c.style.opacity = '0';
+    setTimeout(() => c.style.display = 'none', 600);
+    showQR('goals');
+    document.getElementById('cinp').focus();
+  } else {
+    showQR(null);
+  }
+}
+
+function showConsentInfo() {
+  alert('Your responses are used only to recommend relevant Kenkou products.\n\nNo personally identifiable health data is stored or shared with third parties. Kenkou is not a medical service and this assessment does not constitute medical advice. Always consult a qualified healthcare professional for medical concerns.');
+}
+
+// ══════════════════════════════════════════
+// MESSAGING
+// ══════════════════════════════════════════
+function send(txt) {
+  if (busy) return;
+  const inp = document.getElementById('cinp');
+  const m   = txt || inp.value.trim();
+  if (!m) return;
+  if (!agreed) { showToast('Please tick the consent box to continue.'); return; }
+
+  addMsg('user', m);
+  inp.value = '';
+  inp.style.height = 'auto';
+  showQR(null);
+  qcount++;
+  setProgress(Math.min(qcount * 16, 88));
+  callAI(m);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function grow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function setEnabled(on) {
+  document.getElementById('cinp').disabled = !on;
+  document.getElementById('sbtn').disabled = !on;
+}
+
+// ══════════════════════════════════════════
+// RENDER MESSAGES
+// ══════════════════════════════════════════
+function addMsg(role, raw) {
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+
+  const av  = document.createElement('div');
+  av.className = `av ${role}`;
+  av.textContent = role === 'ai' ? 'K' : '↑';
+
+  const bbl = document.createElement('div');
+  bbl.className = `bbl ${role}`;
+
+  if (role === 'ai') {
+    const m     = raw.match(/\[\[REC_START\]\]([\s\S]*?)\[\[REC_END\]\]/);
+    const clean = raw.replace(/\[\[REC_START\]\][\s\S]*?\[\[REC_END\]\]/, '').trim();
+    bbl.innerHTML = toHtml(clean);
+
+    if (m) {
+      try {
+        const d = JSON.parse(m[1].trim());
+        bbl.appendChild(buildRec(d));
+        profile = d.profile;
+        done    = true;
+        document.getElementById('export-btn').style.display = 'block';
+        setProgress(100);
+        document.getElementById('c-label').textContent = 'Assessment Complete ✓';
+        setTimeout(() => showQR('follow'), 700);
+        setEnabled(true);
+      } catch (e) {
+        console.warn('Rec JSON parse error:', e);
+      }
+    }
+  } else {
+    bbl.textContent = raw;
+  }
+
+  wrap.appendChild(av);
+  wrap.appendChild(bbl);
+  document.getElementById('msgs').appendChild(wrap);
+  document.getElementById('msgs').scrollTop = 99999;
+}
+
+function toHtml(t) {
+  return '<p>' +
+    t.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+     .replace(/\*(.*?)\*/g,     '<em>$1</em>')
+     .replace(/\n\n+/g,         '</p><p>')
+     .replace(/\n/g,            '<br>')
+  + '</p>';
+}
+
+// ══════════════════════════════════════════
+// RECOMMENDATION CARDS
+// ══════════════════════════════════════════
+function buildRec(d) {
+  const w = document.createElement('div');
+  w.className = 'rec-wrap';
+
+  (d.products || []).forEach(p => {
+    if (p.rank === 'primary') {
+      const c = document.createElement('div');
+      c.className = 'rec-card';
+      const tags = (p.tags || []).map(t => `<span class="rec-tag">${t}</span>`).join('');
+      c.innerHTML = `
+        <div class="rec-eye">Your Personalised Match</div>
+        <div class="rec-name">${p.name}</div>
+        <div class="rec-cat">${p.category}</div>
+        <div class="rec-rat">${p.rationale}</div>
+        <div class="rec-tags">${tags}</div>
+        <div class="rec-foot">
+          <div class="rec-match">
+            <div class="conf-bar"><div class="conf-fill" style="width:${p.confidence}%"></div></div>
+            ${p.confidence}% match
+          </div>
+          <div class="rec-id">${p.id}</div>
+        </div>`;
+      w.appendChild(c);
+
+    } else if (p.rank === 'secondary') {
+      const s = document.createElement('div');
+      s.className = 'sec-card';
+      s.innerHTML = `
+        <div class="sec-lbl">Also Consider</div>
+        <div class="sec-name">${p.name}</div>
+        <div class="sec-why">${p.rationale}</div>`;
+      w.appendChild(s);
+    }
+  });
+
+  // Profile summary
+  if (d.profile) {
+    const p = d.profile;
+    const s = document.createElement('div');
+    s.className = 'sum-card';
+    s.innerHTML = `
+      <div class="sum-title">Your Assessment Profile</div>
+      <div class="sum-row"><span class="sum-k">Name</span><span class="sum-v">${p.name || '—'}</span></div>
+      <div class="sum-row"><span class="sum-k">Goal</span><span class="sum-v">${p.goal || '—'}</span></div>
+      <div class="sum-row"><span class="sum-k">Lifestyle</span><span class="sum-v">${p.lifestyle || '—'}</span></div>
+      <div class="sum-row"><span class="sum-k">Age</span><span class="sum-v">${p.age || '—'}</span></div>
+      <div class="sum-row"><span class="sum-k">Dietary</span><span class="sum-v">${p.dietary || 'None mentioned'}</span></div>
+      ${p.concerns ? `<div class="sum-row"><span class="sum-k">Concerns</span><span class="sum-v">${p.concerns}</span></div>` : ''}
+      <div class="sum-actions">
+        <button class="sa sa-primary" onclick="window.open('https://kenkou.in','_blank')">Shop Kenkou →</button>
+        <button class="sa sa-ghost"   onclick="exportSummary()">Export Summary</button>
+        <button class="sa sa-ghost"   onclick="resetSession()">Start Over</button>
+      </div>`;
+    w.appendChild(s);
+  }
+
+  return w;
+}
+
+// ══════════════════════════════════════════
+// QUICK REPLIES
+// ══════════════════════════════════════════
+function showQR(set) {
+  const c = document.getElementById('qr-row');
+  if (!set || !QRS[set]) { c.style.display = 'none'; return; }
+  c.innerHTML = '';
+  QRS[set].forEach(lbl => {
+    const b = document.createElement('button');
+    b.className   = 'qr-chip';
+    b.textContent = lbl;
+    b.onclick = () => {
+      if (lbl === 'Start a new assessment') { resetSession(); return; }
+      send(lbl);
+    };
+    c.appendChild(b);
+  });
+  c.style.display = 'flex';
+}
+
+// ══════════════════════════════════════════
+// TYPING INDICATOR
+// ══════════════════════════════════════════
+function showTyping() {
+  const msgs = document.getElementById('msgs');
+  const d    = document.createElement('div');
+  d.className = 'msg ai'; d.id = 'trow';
+  const av   = document.createElement('div');
+  av.className = 'av ai'; av.textContent = 'K';
+  const ind  = document.createElement('div');
+  ind.className = 'typing';
+  ind.innerHTML = '<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
+  d.appendChild(av); d.appendChild(ind);
+  msgs.appendChild(d);
+  msgs.scrollTop = 99999;
+}
+function hideTyping() { document.getElementById('trow')?.remove(); }
+
+// ══════════════════════════════════════════
+// PROGRESS
+// ══════════════════════════════════════════
+function setProgress(p) {
+  document.getElementById('prog-fill').style.width = p + '%';
+  document.getElementById('prog-pct').textContent  = p + '%';
+}
+
+// ══════════════════════════════════════════
+// API CALL — hits /api/chat (our proxy, not Anthropic directly)
+// ══════════════════════════════════════════
+async function callAI(userMsg) {
+  if (busy) return;
+  busy = true;
+  setEnabled(false);
+  document.getElementById('sdot').classList.add('busy');
+  document.getElementById('stext').textContent = 'Thinking…';
+  dismissError();
+
+  HIST.push({ role: 'user', content: userMsg });
+  showTyping();
+
+  try {
+    const res = await fetch('/api/chat', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ messages: HIST }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || `Server error (${res.status})`);
+    }
+
+    const reply = data.reply || '';
+    HIST.push({ role: 'assistant', content: reply });
+    hideTyping();
+    addMsg('ai', reply);
+
+    // Contextual quick replies
+    if (!done) {
+      if      (qcount === 1) showQR('life');
+      else if (qcount === 2) showQR('age');
+      else if (qcount === 3) showQR('diet');
+      else                   showQR(null);
+    }
+
+  } catch (err) {
+    hideTyping();
+    showError(err.message);
+    // Roll back the failed user message from history
+    HIST.pop();
+  } finally {
+    busy = false;
+    setEnabled(agreed);
+    document.getElementById('sdot').classList.remove('busy');
+    document.getElementById('stext').textContent = done ? 'Complete' : 'Active';
+    if (agreed && !done) document.getElementById('cinp').focus();
+  }
+}
+
+// ══════════════════════════════════════════
+// ERROR HANDLING
+// ══════════════════════════════════════════
+function showError(msg) {
+  const b = document.getElementById('err-banner');
+  document.getElementById('err-text').textContent = msg;
+  b.style.display = 'flex';
+}
+function dismissError() {
+  document.getElementById('err-banner').style.display = 'none';
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+function exportSummary() {
+  if (!profile) { showToast('Complete the assessment first.'); return; }
+  const p = profile;
+  const lines = [
+    'KENKOU — NUTRITION ASSESSMENT SUMMARY',
+    '======================================',
+    `Date: ${new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' })}`,
+    '',
+    'YOUR PROFILE',
+    `Name:     ${p.name     || '—'}`,
+    `Goal:     ${p.goal     || '—'}`,
+    `Lifestyle:${p.lifestyle|| '—'}`,
+    `Age:      ${p.age      || '—'}`,
+    `Dietary:  ${p.dietary  || 'None mentioned'}`,
+    `Concerns: ${p.concerns || '—'}`,
+    '',
+    'CONVERSATION',
+    '------------',
+    ...HIST.map(m =>
+      `[${m.role === 'user' ? 'You' : 'Kenkou AI'}]\n${m.content.replace(/\[\[REC_START\]\][\s\S]*?\[\[REC_END\]\]/, '[Recommendation card]').trim()}\n`
+    ),
+    '======================================',
+    'kenkou.in · Know your body. Feed it right.',
+    'This is not medical advice. Consult a doctor for medical conditions.',
+  ];
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const a    = Object.assign(document.createElement('a'), {
+    href:     URL.createObjectURL(blob),
+    download: `kenkou-assessment-${Date.now()}.txt`,
+  });
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Summary downloaded ✓');
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('gone');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.add('gone'), 3000);
+}
+</script>
+</body>
+</html>

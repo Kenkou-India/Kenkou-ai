@@ -1,0 +1,16 @@
+{
+  "name": "kenkou-ai-assessment",
+  "version": "1.0.0",
+  "description": "Kenkou AI-powered precision nutrition assessment",
+  "private": true,
+  "engines": {
+    "node": ">=18.x"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "devDependencies": {
+    "vercel": "^37.0.0"
+  }
+}
